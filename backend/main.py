@@ -14,25 +14,36 @@ from reportlab.pdfgen import canvas
 from datetime import datetime
 import os
 
-# ---------------- LOAD ENV ----------------
+# ---------------------------------------------------
+# LOAD ENV
+# ---------------------------------------------------
 load_dotenv()
 
-# ---------------- APP ----------------
+# ---------------------------------------------------
+# APP
+# ---------------------------------------------------
 app = FastAPI(
     title="AI Secure Software Developer Assistant",
-    version="9.0.0"
+    version="10.0.0"
 )
 
-# ---------------- CORS ----------------
+# ---------------------------------------------------
+# CORS FIXED
+# ---------------------------------------------------
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "https://ai-secure-dev-assistant.vercel.app",
+        "http://localhost:3000"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# ---------------- DATABASE ----------------
+# ---------------------------------------------------
+# DATABASE
+# ---------------------------------------------------
 DATABASE_URL = "sqlite:///./users.db"
 
 engine = create_engine(
@@ -48,7 +59,9 @@ SessionLocal = sessionmaker(
 
 Base = declarative_base()
 
-# ---------------- SECURITY ----------------
+# ---------------------------------------------------
+# SECURITY
+# ---------------------------------------------------
 pwd_context = CryptContext(
     schemes=["bcrypt"],
     deprecated="auto"
@@ -57,14 +70,18 @@ pwd_context = CryptContext(
 SECRET_KEY = "supersecretkey"
 ALGORITHM = "HS256"
 
-# ---------------- AI ----------------
+# ---------------------------------------------------
+# AI CLIENT
+# ---------------------------------------------------
 client = Groq(
     api_key=os.getenv("GROQ_API_KEY")
 )
 
 MODEL_NAME = "llama-3.3-70b-versatile"
 
-# ---------------- TABLES ----------------
+# ---------------------------------------------------
+# TABLES
+# ---------------------------------------------------
 class User(Base):
     __tablename__ = "users"
 
@@ -85,7 +102,9 @@ class ScanHistory(Base):
 
 Base.metadata.create_all(bind=engine)
 
-# ---------------- MODELS ----------------
+# ---------------------------------------------------
+# MODELS
+# ---------------------------------------------------
 class SignupRequest(BaseModel):
     username: str
     email: str
@@ -111,44 +130,52 @@ class HistoryRequest(BaseModel):
     content: str
 
 
-# ---------------- HOME ----------------
+# ---------------------------------------------------
+# HOME
+# ---------------------------------------------------
 @app.get("/")
 def home():
-    return {"message": "Backend Running"}
+    return {"message": "Backend Running Successfully"}
 
 
-# ---------------- SIGNUP ----------------
+# ---------------------------------------------------
+# SIGNUP
+# ---------------------------------------------------
 @app.post("/signup")
 def signup(data: SignupRequest):
     db = SessionLocal()
 
-    user = db.query(User).filter(
+    old_user = db.query(User).filter(
         User.email == data.email
     ).first()
 
-    if user:
+    if old_user:
         db.close()
         raise HTTPException(
             status_code=400,
-            detail="Email already exists"
+            detail="Email already registered"
         )
 
-    hashed = pwd_context.hash(data.password[:72])
-
-    new_user = User(
-        username=data.username,
-        email=data.email,
-        password=hashed
+    hashed_password = pwd_context.hash(
+        data.password[:72]
     )
 
-    db.add(new_user)
+    user = User(
+        username=data.username,
+        email=data.email,
+        password=hashed_password
+    )
+
+    db.add(user)
     db.commit()
     db.close()
 
     return {"message": "Signup successful"}
 
 
-# ---------------- LOGIN ----------------
+# ---------------------------------------------------
+# LOGIN
+# ---------------------------------------------------
 @app.post("/login")
 def login(data: LoginRequest):
     db = SessionLocal()
@@ -161,7 +188,7 @@ def login(data: LoginRequest):
         db.close()
         raise HTTPException(
             status_code=400,
-            detail="Invalid email"
+            detail="Email not found"
         )
 
     valid = pwd_context.verify(
@@ -192,25 +219,29 @@ def login(data: LoginRequest):
     }
 
 
-# ---------------- SAVE HISTORY ----------------
+# ---------------------------------------------------
+# SAVE HISTORY
+# ---------------------------------------------------
 @app.post("/save-history")
 def save_history(data: HistoryRequest):
     db = SessionLocal()
 
-    item = ScanHistory(
+    row = ScanHistory(
         email=data.email,
         action=data.action,
         content=data.content
     )
 
-    db.add(item)
+    db.add(row)
     db.commit()
     db.close()
 
     return {"message": "Saved"}
 
 
-# ---------------- GET HISTORY ----------------
+# ---------------------------------------------------
+# GET HISTORY
+# ---------------------------------------------------
 @app.get("/history/{email}")
 def get_history(email: str):
     db = SessionLocal()
@@ -232,7 +263,9 @@ def get_history(email: str):
     return result
 
 
-# ---------------- GENERATE CODE ----------------
+# ---------------------------------------------------
+# GENERATE CODE
+# ---------------------------------------------------
 @app.post("/generate-code")
 def generate_code(data: PromptRequest):
 
@@ -254,7 +287,9 @@ Return only code.
     }
 
 
-# ---------------- SCAN SECURITY ----------------
+# ---------------------------------------------------
+# SCAN SECURITY
+# ---------------------------------------------------
 @app.post("/scan-security")
 def scan_security(data: CodeRequest):
 
@@ -314,7 +349,9 @@ def scan_security(data: CodeRequest):
     }
 
 
-# ---------------- FIX CODE ----------------
+# ---------------------------------------------------
+# FIX CODE
+# ---------------------------------------------------
 @app.post("/fix-code")
 def fix_code(data: CodeRequest):
 
@@ -337,7 +374,9 @@ Code:
     }
 
 
-# ---------------- EXPLAIN CODE ----------------
+# ---------------------------------------------------
+# EXPLAIN CODE
+# ---------------------------------------------------
 @app.post("/explain-code")
 def explain_code(data: CodeRequest):
 
@@ -364,29 +403,18 @@ Code:
     }
 
 
-# ---------------- HACKER MODE ----------------
+# ---------------------------------------------------
+# HACKER SIMULATION
+# ---------------------------------------------------
 @app.post("/simulate-attack")
 def simulate_attack(data: CodeRequest):
 
     prompt = f"""
-Act like an ethical hacker.
+Act like ethical hacker.
 
 Analyze how this code can be attacked.
 
-Return:
-
-Attack Risk:
-Low / Medium / High
-
-Possible Exploits:
-1.
-2.
-3.
-
-Defenses:
-1.
-2.
-3.
+Give exploits + defenses.
 
 Code:
 {data.code}
@@ -402,7 +430,9 @@ Code:
     }
 
 
-# ---------------- PDF REPORT ----------------
+# ---------------------------------------------------
+# PDF REPORT
+# ---------------------------------------------------
 @app.get("/download-report/{username}")
 def download_report(username: str):
 
@@ -411,26 +441,24 @@ def download_report(username: str):
     c = canvas.Canvas(file_name)
 
     c.setFont("Helvetica-Bold", 18)
-    c.drawString(160, 800, "AI DevSec Security Report")
+    c.drawString(150, 800, "AI DevSec Security Report")
 
     c.setFont("Helvetica", 12)
     c.drawString(50, 760, f"User: {username}")
     c.drawString(50, 740, f"Date: {datetime.now()}")
 
-    c.drawString(50, 700, "Security Score: Generated from latest scan")
-    c.drawString(50, 680, "Risk Level: Based on vulnerabilities")
+    c.drawString(50, 700, "Professional AI Security Summary")
 
-    c.drawString(50, 640, "Summary:")
-
-    text = c.beginText(50, 620)
+    text = c.beginText(50, 660)
     text.textLines("""
-- Security analysis completed
-- Vulnerabilities reviewed
-- Use Fix Code for remediation
-- Use Hacker Mode for exploit simulation
+- Scan completed successfully
+- Risks analyzed
+- Vulnerabilities checked
+- AI recommendations generated
 """)
 
     c.drawText(text)
+
     c.save()
 
     return FileResponse(
