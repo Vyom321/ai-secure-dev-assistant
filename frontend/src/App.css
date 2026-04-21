@@ -1,0 +1,262 @@
+/* frontend/src/App.css */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:Arial,sans-serif;
+  background:
+  radial-gradient(circle at top right,#003b66,transparent 30%),
+  radial-gradient(circle at bottom left,#00111f,transparent 40%),
+  #020617;
+  color:white;
+}
+
+/* AUTH */
+
+.authPage{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.authCard{
+  width:420px;
+  padding:35px;
+  border-radius:18px;
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(18px);
+}
+
+.authCard h1{
+  color:#00e5ff;
+  margin-bottom:10px;
+}
+
+.authCard p{
+  color:#93c5fd;
+  margin-bottom:20px;
+}
+
+.switchBtns{
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.switchBtns button{
+  flex:1;
+}
+
+.authCard input{
+  width:100%;
+  padding:14px;
+  margin-bottom:12px;
+  border:none;
+  border-radius:12px;
+  background:#081526;
+  color:white;
+}
+
+.fullBtn{
+  width:100%;
+}
+
+/* LAYOUT */
+
+.layout{
+  display:flex;
+  min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+  width:260px;
+  padding:25px;
+  background:rgba(255,255,255,0.03);
+  border-right:1px solid rgba(255,255,255,0.08);
+}
+
+.logo{
+  color:#00e5ff;
+  margin-bottom:30px;
+}
+
+.navBox{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.navItem{
+  padding:14px;
+  border-radius:12px;
+  background:#081526;
+  cursor:pointer;
+}
+
+.activeNav{
+  background:#0ea5e9;
+}
+
+.logoutBtn{
+  margin-top:25px;
+  width:100%;
+  background:#ef4444!important;
+}
+
+/* MAIN */
+
+.main{
+  flex:1;
+  padding:28px;
+}
+
+.topbar{
+  margin-bottom:20px;
+}
+
+.topbar h2{
+  font-size:30px;
+}
+
+.topbar p{
+  color:#93c5fd;
+  margin-top:8px;
+}
+
+.glassPanel{
+  padding:20px;
+  border-radius:18px;
+  background:rgba(255,255,255,0.04);
+}
+
+textarea{
+  width:100%;
+  min-height:140px;
+  padding:16px;
+  border:none;
+  border-radius:14px;
+  background:#081526;
+  color:white;
+  resize:none;
+}
+
+.btnWrap{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:16px;
+}
+
+button{
+  border:none;
+  padding:12px 18px;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:bold;
+  background:linear-gradient(135deg,#00e5ff,#2563eb);
+  color:white;
+}
+
+/* STATS */
+
+.grid3{
+  margin-top:20px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+
+.statCard{
+  padding:18px;
+  border-radius:16px;
+  background:#081526;
+}
+
+.statCard span{
+  color:#93c5fd;
+}
+
+.statCard h3{
+  margin-top:8px;
+}
+
+/* TABS */
+
+.tabs{
+  margin-top:20px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+/* OUTPUT */
+
+.codePanel{
+  margin-top:18px;
+  padding:20px;
+  border-radius:18px;
+  min-height:420px;
+  background:#050f1d;
+}
+
+pre{
+  white-space:pre-wrap;
+  line-height:1.6;
+}
+
+.loader{
+  color:#00e5ff;
+}
+
+/* HISTORY */
+
+.historyBox{
+  margin-top:20px;
+}
+
+.historyBox h2{
+  color:#00e5ff;
+  margin-bottom:14px;
+}
+
+.historyCard{
+  background:#081526;
+  padding:18px;
+  border-radius:14px;
+  margin-bottom:16px;
+}
+
+.historyCard h3{
+  color:#38bdf8;
+  margin-bottom:10px;
+}
+
+.historyCard pre{
+  max-height:260px;
+  overflow:auto;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1000px){
+  .grid3{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:900px){
+  .layout{
+    flex-direction:column;
+  }
+
+  .sidebar{
+    width:100%;
+  }
+}
